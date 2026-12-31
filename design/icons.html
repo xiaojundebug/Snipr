@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snipr Icons</title>
+<style>
+  :root {
+    --page: #f5f5f7; --card: #ffffff; --text: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea;
+    --surface: #fff; --label: 0 0 0; --separator: rgb(0 0 0 / 10%); --disabled: rgb(0 0 0 / 26%);
+    --blue: 0 136 255; --red: #ff383c; --green: #34c759;
+    --hover: 6%; --pressed: 12%; --selected: 15%; --selected-hover: 22%; --grid: rgba(0,122,255,.12);
+    --keyline: rgba(255,59,48,.35);
+  }
+  body.dark {
+    --page: #161617; --card: #1f1f21; --text: #f5f5f7; --muted: #98989d; --line: #333336;
+    --surface: #1e1e1e; --label: 255 255 255; --separator: rgb(255 255 255 / 12%); --disabled: rgb(255 255 255 / 25%);
+    --blue: 0 145 255; --red: #ff4245; --green: #30d158;
+    --hover: 12%; --selected: 30%; --selected-hover: 38%; --grid: rgba(10,132,255,.18);
+    --keyline: rgba(255,69,58,.45);
+  }
+  body { --icon: rgb(var(--label) / 85%); }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px clamp(16px, 3vw, 48px) 48px; background: var(--page); color: var(--text);
+         font: 13px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 24px 0 12px; }
+  .muted { color: var(--muted); }
+  .controls { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center;
+              margin-top: 8px; padding: 12px 0; background: var(--page); border-bottom: 1px solid var(--line); }
+  .controls > * { display: flex; gap: 8px; align-items: center; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .seg button { border: 0; background: transparent; color: var(--text); padding: 4px 10px; font: inherit; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: rgb(var(--blue)); color: #fff; }
+
+  .toolbars { display: flex; flex-wrap: wrap; gap: 16px 32px; }
+  .toolbars section { min-width: 0; }
+  .preview { overflow-x: auto; margin: -12px; padding: 12px; }
+  .stack { display: grid; width: max-content; justify-items: end; gap: 6px; }
+  .row { display: flex; align-items: center; width: max-content; gap: 4px; padding: 4px; border-radius: 10px;
+         background: var(--surface); }
+  #scrolling { outline: 1px solid var(--separator); }
+  #open-editor { display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+    border: 0; border-radius: 50%; background: white; color: black; cursor: pointer;
+    box-shadow: inset 0 0 0 .5px rgb(0 0 0 / 15%), 0 1px 3px rgb(0 0 0 / 20%); }
+  #open-editor:hover { background: #f2f2f2; }
+  #open-editor:active { background: #e6e6e6; }
+  .row:not(#scrolling) { background-image: linear-gradient(transparent, rgb(0 0 0 / 2.5%));
+         box-shadow: inset 0 0 0 .5px rgb(0 0 0 / 6%), 0 1.5px 10px rgb(0 0 0 / 16%); }
+  .dark .row:not(#scrolling) { background-image: linear-gradient(rgb(255 255 255 / 4%), transparent);
+         box-shadow: inset 0 0 0 .5px rgb(255 255 255 / 12%), 0 1.5px 10px rgb(0 0 0 / 16%); }
+  .btn { width: 34px; height: 34px; border-radius: 6px; display: grid; place-items: center; color: var(--icon); }
+  .btn:not(.off, .on):hover { background: rgb(var(--label) / var(--hover)); }
+  body:not(.dark) .btn:not(.off, .on):active { background: rgb(var(--label) / var(--pressed)); }
+  .btn.on { background: rgb(var(--blue) / var(--selected)); color: rgb(var(--blue)); }
+  .btn.on:hover { background: rgb(var(--blue) / var(--selected-hover)); }
+  .btn.off { color: var(--disabled); }
+  .btn.cancel { color: var(--red); }
+  .btn.done { color: var(--green); }
+  .sep { width: 1px; height: 18px; background: var(--separator); }
+  .dot { border-radius: 50%; background: currentColor; }
+  .chip { width: 16px; height: 16px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(var(--label) / 25%); }
+  .chip.selected { outline: 2px solid rgb(var(--blue)); outline-offset: 2px; }
+  .wheel { background: conic-gradient(from 90deg, #ff2626, #ff26ff, #2626ff, #26ffff, #26ff26, #ffff26, #ff2626); }
+
+  .sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+  .card { scroll-margin-top: 100px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .card .big { position: relative; width: 120px; height: 120px; margin: 0 auto 10px; color: var(--icon); }
+  .card .big svg { position: absolute; inset: 0; width: 120px; height: 120px; }
+  .card .name { display: flex; justify-content: space-between; font-weight: 600; }
+  .measure { font-weight: 400; font-variant-numeric: tabular-nums; }
+  .card .sizes { display: flex; justify-content: center; gap: 20px; align-items: end; margin-top: 8px; color: var(--icon); }
+  .card .sizes svg { display: block; }
+  .card .sizes small { display: block; text-align: center; color: var(--muted); font-size: 10px; }
+  body.nogrid .overlay { display: none; }
+</style>
+</head>
+<body>
+<h1>Snipr Icons</h1>
+<div class="controls">
+  <div>Stroke <span class="seg" id="stroke"></span></div>
+  <div>Roundness <span class="seg" id="roundness"></span></div>
+  <div>Theme <span class="seg" id="theme"></span></div>
+  <label><input type="checkbox" id="grid" checked> Grid &amp; keylines</label>
+</div>
+<div class="toolbars">
+  <section>
+    <h2>Capture Area</h2>
+    <div class="preview">
+      <div class="stack">
+        <div class="row" id="capture"></div>
+        <div class="row" id="pen-options"></div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>Scrolling Capture</h2>
+    <div class="preview"><div class="row" id="scrolling"></div></div>
+  </section>
+  <section>
+    <h2>Open in Editor</h2>
+    <button id="open-editor" title="Open in Editor"></button>
+  </section>
+</div>
+<h2>All icons <span class="muted" id="count"></span></h2>
+<div class="sheet" id="sheet"></div>
+
+<!-- scripts/export-icons.sh reads the serialized SVGs from this element. -->
+<div hidden><pre id="export"></pre></div>
+
+<script>
+// ---------- Apple-style continuous corners (Figma corner smoothing 0.6 ≈ iOS/macOS) ----------
+/** Continuous-corner pieces for a rect: relative path strings for each corner, traversed clockwise
+ *  (tr: top edge → right edge, br: right → bottom, bl: bottom → left, tl: left → top), plus `p`,
+ *  the distance from the corner where the curve starts. */
+function corners(x, y, w, h, R, s = 0.6) {
+  if (R <= 0) return { p: 0, tr: '', br: '', bl: '', tl: '' };
+  const rad = d => d * Math.PI / 180;
+  let p = (1 + s) * R;
+  const maxP = Math.min(w, h) / 2;
+  if (p > maxP) { s = Math.max(0, Math.min(maxP / R - 1, s)); p = Math.min(p, maxP); }
+  const arc = 90 * (1 - s);
+  const L = Math.sin(rad(arc / 2)) * R * Math.SQRT2;
+  const alpha = (90 - arc) / 2;
+  const p34 = R * Math.tan(rad(alpha / 2));
+  const beta = 45 * s;
+  const c = p34 * Math.cos(rad(beta));
+  const d = c * Math.tan(rad(beta));
+  const b = (p - L - c - d) / 3, a = 2 * b;
+  const [A, B, C, D, LL, c_, bc] = [a, a + b, a + b + c, d, L, c, b + c];
+  return {
+    p,
+    tr: `c${A} 0 ${B} 0 ${C} ${D}a${R} ${R} 0 0 1 ${LL} ${LL}c${D} ${c_} ${D} ${bc} ${D} ${C}`,
+    br: `c0 ${A} 0 ${B} ${-D} ${C}a${R} ${R} 0 0 1 ${-LL} ${LL}c${-c_} ${D} ${-bc} ${D} ${-C} ${D}`,
+    bl: `c${-A} 0 ${-B} 0 ${-C} ${-D}a${R} ${R} 0 0 1 ${-LL} ${-LL}c${-D} ${-c_} ${-D} ${-bc} ${-D} ${-C}`,
+    tl: `c0 ${-A} 0 ${-B} ${D} ${-C}a${R} ${R} 0 0 1 ${LL} ${-LL}c${c_} ${-D} ${bc} ${-D} ${C} ${-D}`,
+  };
+}
+
+/** Closed rect with Apple-style continuous corners (Figma corner smoothing 0.6 ≈ iOS/macOS). */
+function squircle(x, y, w, h, R) {
+  const k = corners(x, y, w, h, R), p = k.p;
+  return `M${x + w - p} ${y}${k.tr}L${x + w} ${y + h - p}${k.br}L${x + p} ${y + h}${k.bl}L${x} ${y + p}${k.tl}z`;
+}
+
+// The visible outer edge of an inset stroke sits half a stroke closer to the frame.
+function insetRadius(radius, inset, stroke) {
+  return radius === 0 ? 0 : Math.max(0.4, radius - inset + stroke / 2);
+}
+
+// ---------- Geometry helpers for absolute paths (M, L, C, A, Z) ----------
+// Helpers keep full precision; every icon's markup is rounded once, by `tidy`, when it is rendered.
+const NS = 'http://www.w3.org/2000/svg';
+const NUM = /-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi;
+const numbers = s => (s.match(NUM) || []).map(Number);
+const pt = ([x, y]) => `${x} ${y}`;
+/** Rounds every number in an icon's markup to 4 decimals. */
+const tidy = svg => svg.replace(NUM, v => `${+(+v).toFixed(4)}`);
+/** Throws unless path `d` only uses the given (absolute) commands, so a helper never misreads one. */
+function onlyCommands(d, allowed, helper) {
+  for (const c of d.replace(NUM, ' ').match(/[a-z]/gi) || [])
+    if (!allowed.includes(c)) throw new Error(`${helper}: unsupported path command ${c}`);
+}
+function bbox(d) {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.style.cssText = 'position:absolute;visibility:hidden';
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', d);
+  svg.appendChild(path);
+  document.body.appendChild(svg);
+  const b = path.getBBox();
+  svg.remove();
+  return b;
+}
+/** Maps every point through `f`, scaling axis-aligned arc radii with the path. No reflection:
+ *  the sweep flags stay unchanged. */
+function mapPath(d, f, kx = 1, ky = kx) {
+  onlyCommands(d, 'MLCAZ', 'mapPath');
+  return d.match(/[MLCAZ][^MLCAZ]*/g).map(seg => {
+    const cmd = seg[0];
+    const n = numbers(seg.slice(1));
+    const out = [];
+    if (cmd === 'A') {
+      for (let i = 0; i < n.length; i += 7) {
+        const [rx, ry, rot, large, sweep, x, y] = n.slice(i, i + 7);
+        out.push(rx * kx, ry * ky, rot, large, sweep, ...f([x, y]));
+      }
+    } else {
+      for (let i = 0; i < n.length; i += 2) out.push(...f([n[i], n[i + 1]]));
+    }
+    return cmd + out.join(' ');
+  }).join('');
+}
+const rotate = (d, deg) => {
+  const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  return mapPath(d, ([x, y]) => [12 + (x - 12) * c - (y - 12) * s, 12 + (x - 12) * s + (y - 12) * c]);
+};
+/** Uniformly scales and centers a path so its larger side is `size` units (stroke width unaffected). */
+const fit = (d, size = 18) => {
+  const b = bbox(d), k = size / Math.max(b.width, b.height);
+  const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+  return mapPath(d, ([x, y]) => [12 + (x - cx) * k, 12 + (y - cy) * k], k);
+};
+
+/** Fillets every corner between two straight segments with an arc of radius `r` (centerline), so both
+ *  the inner and outer side of the stroke are rounded. Works on absolute M / L / C / Z paths; corners
+ *  next to curves are left alone (they are already smooth). Arcs are not supported: append them after. */
+function roundCorners(d, r) {
+  onlyCommands(d, 'MLCZ', 'roundCorners');
+  if (!r) return d;
+  const subs = [];
+  for (const seg of d.match(/[MLCZ][^MLCZ]*/g)) {
+    const n = numbers(seg.slice(1));
+    const pts = []; for (let i = 0; i < n.length; i += 2) pts.push([n[i], n[i + 1]]);
+    const cmd = seg[0];
+    if (cmd === 'M') { subs.push({ start: pts[0], segs: [], closed: false }); pts.slice(1).forEach(p => subs.at(-1).segs.push({ t: 'L', to: p })); }
+    else if (cmd === 'L') pts.forEach(p => subs.at(-1).segs.push({ t: 'L', to: p }));
+    else if (cmd === 'C') for (let i = 0; i < pts.length; i += 3) subs.at(-1).segs.push({ t: 'C', c1: pts[i], c2: pts[i + 1], to: pts[i + 2] });
+    else if (cmd === 'Z') subs.at(-1).closed = true;
+  }
+  let out = '';
+  for (const sp of subs) {
+    const segs = sp.segs;
+    const last = segs.at(-1).to;
+    if (sp.closed && (Math.abs(last[0] - sp.start[0]) > 1e-6 || Math.abs(last[1] - sp.start[1]) > 1e-6)) segs.push({ t: 'L', to: sp.start });
+    const P = i => i === 0 ? sp.start : segs[i - 1].to;             // P(i) = start point of segs[i]
+    const n = segs.length;
+    const len = i => Math.hypot(segs[i].to[0] - P(i)[0], segs[i].to[1] - P(i)[1]);
+    const fil = {};                                                   // vertex index (end of segs[i-1]) → fillet
+    const vertices = [];
+    for (let j = 1; j < n; j++) vertices.push([j - 1, j]);
+    if (sp.closed) vertices.push([n - 1, 0]);
+    for (const [a, b] of vertices) {
+      if (segs[a].t !== 'L' || segs[b].t !== 'L') continue;
+      const A = P(a), B = segs[a].to, C = segs[b].to;
+      const ui = [B[0] - A[0], B[1] - A[1]], uo = [C[0] - B[0], C[1] - B[1]];
+      const li = Math.hypot(...ui), lo = Math.hypot(...uo);
+      ui[0] /= li; ui[1] /= li; uo[0] /= lo; uo[1] /= lo;
+      const turn = Math.acos(Math.max(-1, Math.min(1, ui[0] * uo[0] + ui[1] * uo[1])));
+      if (turn < 1e-3) continue;
+      const half = (Math.PI - turn) / 2;
+      const t = Math.min(r / Math.tan(half), len(a) / 2, len(b) / 2);
+      const rr = t * Math.tan(half);
+      const sweep = ui[0] * uo[1] - ui[1] * uo[0] > 0 ? 1 : 0;
+      fil[b] = { inP: [B[0] - ui[0] * t, B[1] - ui[1] * t], outP: [B[0] + uo[0] * t, B[1] + uo[1] * t], r: rr, sweep };
+    }
+    const startP = sp.closed && fil[0] ? fil[0].outP : sp.start;
+    out += `M${pt(startP)}`;
+    segs.forEach((sg, i) => {
+      const v = i === n - 1 && sp.closed ? 0 : i + 1;
+      const f = (v !== n || sp.closed) ? fil[v] : undefined;
+      if (sg.t === 'C') out += `C${pt(sg.c1)} ${pt(sg.c2)} ${pt(sg.to)}`;
+      else out += `L${pt(f ? f.inP : sg.to)}`;
+      if (f && sg.t === 'L') out += `A${f.r} ${f.r} 0 0 ${f.sweep} ${pt(f.outP)}`;
+    });
+    if (sp.closed) out += 'Z';
+  }
+  return out;
+}
+
+/** How far a filleted corner's apex moves inward along its bisector (fillet radius r, corner angle in
+ *  degrees). A line that ends at such a corner must be shortened by this much, or it pokes out. */
+const apexInset = (r, angle = 90) => r / Math.sin(angle * Math.PI / 360) - r;
+
+/** Eases a line into a circle (center c, radius r) that it meets tangentially at T, heading u. The last
+ *  stretch of line and the first `deg` of arc become a cubic whose middle control point is X, where the
+ *  two tangents meet: it leaves the line straight, arrives with the circle's curvature and never bulges
+ *  past the line, so the join has no visible kink. Returns the cubic's start on the line, its control
+ *  points and its end on the circle. */
+function easeIntoArc(T, u, c, r, deg = 30) {
+  const th = deg * Math.PI / 180, turn = Math.sign(u[0] * (c[1] - T[1]) - u[1] * (c[0] - T[0])) * th;
+  const rot = ([x, y]) => [x * Math.cos(turn) - y * Math.sin(turn), x * Math.sin(turn) + y * Math.cos(turn)];
+  const v = rot([T[0] - c[0], T[1] - c[1]]), Q = [c[0] + v[0], c[1] + v[1]];
+  const m = r * Math.tan(th / 2), X = [T[0] + u[0] * m, T[1] + u[1] * m];   // |TX| = |XQ| = m
+  const k = 3 * m * m / (2 * r * Math.sin(th));                               // matches the curvature at Q
+  const at = l => [X[0] - u[0] * l, X[1] - u[1] * l];
+  return [at(2 * m), at(k), X, Q];
+}
+
+/** Undo / redo shaft: along y from x0 into a half turn of radius r around x = cx, then back along y + 2r to
+ *  x1, both joins eased. */
+function uTurn(x0, cx, x1, y, r) {
+  const dir = Math.sign(cx - x0), c = [cx, y + r];
+  const [S1, a1, b1, Q1] = easeIntoArc([cx, y], [dir, 0], c, r);
+  const [S2, a2, b2, Q2] = easeIntoArc([cx, y + 2 * r], [dir, 0], c, r);
+  return `M${x0} ${y}L${pt(S1)}C${pt(a1)} ${pt(b1)} ${pt(Q1)}A${r} ${r} 0 0 ${dir > 0 ? 1 : 0} ${pt(Q2)}`
+       + `C${pt(b2)} ${pt(a2)} ${pt(S2)}L${x1} ${y + 2 * r}`;
+}
+
+/** Non-uniform fit to an exact w × h box; apply after rounding to keep the measured bounds. */
+const fitBox = (d, w, h) => {
+  const b = bbox(d), kx = w / b.width, ky = h / b.height;
+  return mapPath(d, ([x, y]) => [12 + (x - b.x - b.width / 2) * kx, 12 + (y - b.y - b.height / 2) * ky], kx, ky);
+};
+
+/** Viewfinder corners on the 18 × 18 frame (3 → 21), each arm reaching 7.5 in from the edge. */
+function viewfinderCorners(P) {
+  const k = corners(3, 3, 18, 18, P.r);
+  const arm = Math.max(3 + k.p, 7.5);           // corner piece length along each edge
+  const tr = `M${24 - arm} 3L${21 - k.p} 3${k.tr}L21 ${arm}`;
+  const br = `M21 ${24 - arm}L21 ${21 - k.p}${k.br}L${24 - arm} 21`;
+  const bl = `M${arm} 21L${3 + k.p} 21${k.bl}L3 ${24 - arm}`;
+  const tl = `M3 ${arm}L3 ${3 + k.p}${k.tl}L${arm} 3`;
+  return tr + br + bl + tl;
+}
+
+/** Fillets first, then fits — so the measured size is exact and the final fillet radius ≈ `j`. */
+function fitRounded(d, j, size = 18) {
+  const b = bbox(d), k = size / Math.max(b.width, b.height);
+  return fit(roundCorners(d, j / k), size);
+}
+
+// ---------- Icons: functions of {r, j} (corner radius, joint fillet radius) returning inner SVG ----------
+function arrowIcon(P, doubleHeaded) {
+  const i = apexInset(P.j) / Math.SQRT2;
+  const start = doubleHeaded ? `${3 + i} ${21 - i}` : '3 21';
+  const arm = doubleHeaded ? 9 : 11;
+  const head = roundCorners(`M${21 - arm} 3L21 3L21 ${3 + arm}`, P.j);
+  const tail = doubleHeaded ? roundCorners(`M3 ${21 - arm}L3 21L${3 + arm} 21`, P.j) : '';
+  return `<path d="M${start}L${21 - i} ${3 + i}"/><path d="${head}"/>` + (tail ? `<path d="${tail}"/>` : '');
+}
+
+// Keep the cap, ferrule and tip proportional when the pen is used inside another icon.
+function penPath(P, size) {
+  const upright = 'M10 5C10 3.9 10.9 3 12 3C13.1 3 14 3.9 14 5L14 17.5L12 21L10 17.5Z'
+                + 'M10 7.1L14 7.1';
+  return fitRounded(rotate(upright, 45), P.j * (size / 19), size);
+}
+
+const ICONS = [
+  { id: 'rect', svg: P => `<path d="${squircle(3, 3, 18, 18, P.r)}"/>` },
+  { id: 'ellipse', svg: P => `<circle cx="12" cy="12" r="10"/>` },
+  { id: 'line', svg: P => `<path d="M3 21 21 3"/>` },
+  { id: 'arrow', svg: P => arrowIcon(P, false) },
+  { id: 'doubleArrow', svg: P => arrowIcon(P, true) },
+  { id: 'pen', svg: P => `<path d="${penPath(P, 19)}"/>` },
+  { id: 'text', svg: P => `<path d="${roundCorners('M3.75 7.15L3.75 3.75L20.25 3.75L20.25 7.15', P.j)}"/><path d="M12 3.75V20.25"/><path d="M8.6 20.25H15.4"/>` },
+  { id: 'numbering', svg: P =>
+      `<circle cx="12" cy="12" r="10"/><path d="${roundCorners('M10 9.25L12.5 7.5L12.5 16.5', P.j)}"/>` },
+  { id: 'mosaic', svg: P => {
+      // The 3 × 3 grid as a checkerboard: the corner and middle cells lightly filled, under the lines. The
+      // corner cells follow the outline's rounded corners (its own corner pieces), so they stay inside it.
+      const k = corners(3, 3, 18, 18, P.r), p = k.p;
+      const cells = `M3 ${3 + p}${k.tl}L9 3L9 9L3 9Z`
+                  + `M${21 - p} 3${k.tr}L21 9L15 9L15 3Z`
+                  + `M21 ${21 - p}${k.br}L15 21L15 15L21 15Z`
+                  + `M${3 + p} 21${k.bl}L3 15L9 15L9 21Z`
+                  + `M9 9H15V15H9Z`;
+      return `<path d="${cells}" fill="currentColor" fill-opacity="0.18" stroke="none"/>`
+           + `<path d="${squircle(3, 3, 18, 18, P.r)}"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>`;
+    } },
+  { id: 'spotlight', svg: P => {
+      const frame = squircle(3, 3, 18, 18, P.r);
+      const half = P.stroke / 2;
+      const radius = insetRadius(P.r, 3.5, P.stroke);
+      const edge = squircle(8.5 - half, 6.5 - half, 9 + P.stroke, 9 + P.stroke, radius);
+      const hole = squircle(8.5 + half, 6.5 + half, 9 - P.stroke, 9 - P.stroke, Math.max(0, radius - P.stroke));
+      return `<path d="${frame}${hole}" fill="currentColor" fill-opacity="0.18" fill-rule="evenodd" stroke="none"/>`
+           + `<path d="${frame}"/><path d="${edge}${hole}" fill="currentColor" fill-rule="evenodd" stroke="none"/>`;
+    } },
+  { id: 'undo', svg: P => {
+      // 17 × 17 (3.5 → 20.5): a 90° head pointing left, its shaft turning back around a 6.125 half circle.
+      const i = apexInset(P.j);
+      return `<path d="${roundCorners(`M${8.25 - i} 13L${3.5 - i} 8.25L${8.25 - i} 3.5`, P.j)}"/>`
+           + `<path d="${uTurn(3.5, 14.375, 10.25, 8.25, 6.125)}"/>`;
+    } },
+  { id: 'redo', svg: P => {
+      // Undo mirrored.
+      const i = apexInset(P.j);
+      return `<path d="${roundCorners(`M${15.75 + i} 13L${20.5 + i} 8.25L${15.75 + i} 3.5`, P.j)}"/>`
+           + `<path d="${uTurn(20.5, 9.625, 13.75, 8.25, 6.125)}"/>`;
+    } },
+  { id: 'scroll', svg: P => {
+      // A tall page, 16 × 20 (2 → 22: a page is narrower than the square icons, so it gets the extra height
+      // app has), with a double arrow inside, one shaft and a head at each end: scrolls both ways. The heads
+      // are 6 × 3, their tips 3.5 from the page's ends, and the shaft meets them. The page's top and bottom
+      // are solid, its sides one dash each: it goes on past what's on screen.
+      const i = apexInset(P.j), k = corners(4, 2, 16, 20, P.r);
+      const top = 2 + k.p + 1, bottom = 22 - k.p - 1;  // where the solid ends stop
+      const gap = 3.25;  // stays open past the round caps
+      const sides = [4, 20].map(x => `M${x} ${top + gap}V${bottom - gap}`).join('');
+      const page = `M4 ${top}L4 ${2 + k.p}${k.tl}L${20 - k.p} 2${k.tr}L20 ${top}`
+                 + `M20 ${bottom}L20 ${22 - k.p}${k.br}L${4 + k.p} 22${k.bl}L4 ${bottom}`;
+      return `<path d="${page}"/><path d="${sides}"/><path d="M12 5.5V18.5"/>`
+           + `<path d="${roundCorners(`M9 ${8.5 - i}L12 ${5.5 - i}L15 ${8.5 - i}`, P.j)}"/>`
+           + `<path d="${roundCorners(`M9 ${15.5 + i}L12 ${18.5 + i}L15 ${15.5 + i}`, P.j)}"/>`;
+    } },
+  { id: 'ocr', svg: P =>
+      // The viewfinder around three lines of text, the last one shorter like a paragraph's end.
+      `<path d="${viewfinderCorners(P)}"/><path d="M7.5 8.5H16.5M7.5 12H16.5M7.5 15.5H13"/>` },
+  { id: 'edit', svg: P => {
+      const k = corners(3, 3, 18, 18, P.r);
+      const frame = `M21 12L21 ${21 - k.p}${k.br}L${3 + k.p} 21${k.bl}L3 ${3 + k.p}${k.tl}L12 3`;
+      // Align the pen's top and right edges with the open corner of the standard rect.
+      const size = 13.5, offset = (18 - size) / 2;
+      const pencil = mapPath(penPath(P, size), ([x, y]) => [x + offset, y - offset]);
+      return `<path d="${frame}"/><path d="${pencil}"/>`;
+    } },
+  { id: 'highlighter', svg: P => {
+      // A marker tilted toward its chisel tip, flat along the bottom: body, collar, curved shoulders, neck,
+      // tip. The upper side of the body is solved to make the whole 18 × 18. Light fillets: the tip's
+      // sharp corner reaches its limit (half a side) early with full-size ones.
+      const make = e => fitRounded(
+        `M6.678 16.207C6.288 15.817 6.295 15.187 6.635 14.752C7.427 13.738 7.715 12.822 7.799 12.138C7.892 11.386 8.074 10.573 8.609 10.038L9.501 9.148L8.794 8.441L${13.735 + e} ${3.5 - e}`
+        + 'M8.793 18.322C9.183 18.712 9.813 18.705 10.248 18.365C11.262 17.573 12.178 17.285 12.862 17.201C13.614 17.108 14.427 16.926 14.962 16.391L15.852 15.499L16.559 16.206L21.5 11.265'
+        + 'M15.852 15.499L9.501 9.148' + 'M6.678 16.207L2.5 20.5L6.5 20.5L8.793 18.322' + 'M6.678 16.207L8.793 18.322',
+        P.j * 0.3);
+      let lo = 0, hi = 4;
+      for (let k = 0; k < 40; k++) {
+        const mid = (lo + hi) / 2, b = bbox(make(mid));
+        if (b.height < b.width) lo = mid; else hi = mid;
+      }
+      return `<path d="${make(lo)}"/>`;
+    } },
+  { id: 'zoomIn', svg: P =>
+      `<circle cx="12" cy="12" r="10"/><path d="M8 12H16M12 8V16"/>` },
+  { id: 'zoomOut', svg: P =>
+      `<circle cx="12" cy="12" r="10"/><path d="M8 12H16"/>` },
+  { id: 'fitWidth', svg: P => {
+      // 18 × 17: side bars at x 3 / 21 (y 3.5 → 20.5), the double arrow reaching out to 5.5 / 18.5.
+      const i = apexInset(P.j);
+      return `<path d="M3 3.5V20.5M21 3.5V20.5"/><path d="M${5.5 + i} 12H${18.5 - i}"/>`
+           + `<path d="${roundCorners('M9 8.5L5.5 12L9 15.5', P.j)}"/><path d="${roundCorners('M15 8.5L18.5 12L15 15.5', P.j)}"/>`;
+    } },
+  { id: 'pin', svg: P => {
+      // Upright: head and base as one closed outline, then the needle; tilted 45° and fitted to 19 × 19.
+      const upright = 'M9 3L15 3L15 9L17.5 14L6.5 14L9 9Z' + 'M12 14L12 21';
+      return `<path d="${fitRounded(rotate(upright, 45), P.j, 19)}"/>`;
+    } },
+  { id: 'save', svg: P => {
+      // 17 × 17 (3.5 → 20.5); corner and fillet radii are not scaled, so they match the other icons.
+      const k = corners(3.5, 9.5, 17, 11, P.r);
+      const tray = `M20.5 14.8L20.5 ${20.5 - k.p}${k.br}L${3.5 + k.p} 20.5${k.bl}L3.5 14.8`;
+      return `<path d="M12 3.5V${14.8 - apexInset(P.j)}"/><path d="${roundCorners('M6.8 9.6L12 14.8L17.2 9.6', P.j)}"/><path d="${tray}"/>`;
+    } },
+  { id: 'cancel', svg: P => `<path d="M19.25 4.75 4.75 19.25"/><path d="M4.75 4.75 19.25 19.25"/>` },
+  { id: 'done', svg: P => {
+      // Exactly 20 × 15: ends fixed at x 2 / 22 and top y 4.5, the short leg at 45° and 7 across; the
+      // corner's height is solved so the filleted bottom lands on y 19.5 whatever the roundness.
+      const make = by => roundCorners(`M2 ${by - 7}L9 ${by}L22 4.5`, P.j);
+      let lo = 17, hi = 23;
+      for (let i = 0; i < 40; i++) {
+        const mid = (lo + hi) / 2, b = bbox(make(mid));
+        if (b.y + b.height < 19.5) lo = mid; else hi = mid;
+      }
+      return `<path d="${make(hi)}"/>`;
+    } },
+  { id: 'brush', svg: P => {
+      const d = 'M3 19C5 12 8 7.5 10 9.5C12 11.5 8.5 17 11.5 18.5C14.5 20 18 13 21 4';
+      return `<path d="${fitBox(d, 19, 19)}"/>`;
+    } },
+  { id: 'mosaicRect', svg: P =>
+      `<path d="${viewfinderCorners(P)}"/><path d="M10.5 3h3M10.5 21h3M3 10.5v3M21 10.5v3"/>` },
+  { id: 'blur', svg: P => {
+      // A drop, 19 tall: a 7 circle resting on y 21.5 and a filleted tip on its tangents, raised until the top
+      // is at y 2.5; both sides ease into the circle. A short shine inside, low on the left: a quarter of a
+      // circle concentric with the drop's, 3 inside it, so the gap between them is even.
+      const r = 7, cy = 14.5;
+      const make = tip => {
+        const phi = Math.acos(r / (cy - tip));
+        const [S, c1, c2, Q] = easeIntoArc([12 + r * Math.sin(phi), cy - r * Math.cos(phi)], [Math.cos(phi), Math.sin(phi)], [12, cy], r);
+        const m = ([x, y]) => [24 - x, y];
+        return roundCorners(`M${pt(m(S))}L12 ${tip}L${pt(S)}`, P.j)
+          // The arc is split at its bottom: a single arc over 180° turns into a half circle once rounding
+          // makes its chord a diameter.
+          + `C${pt(c1)} ${pt(c2)} ${pt(Q)}A${r} ${r} 0 0 1 12 ${cy + r}A${r} ${r} 0 0 1 ${pt(m(Q))}`
+          + `C${pt(m(c2))} ${pt(m(c1))} ${pt(m(S))}Z`;
+      };
+      let lo = 0, hi = 3;
+      for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (bbox(make(mid)).y > 2.5) hi = mid; else lo = mid; }
+      const s = r - 3;
+      return `<path d="${make(lo)}"/><path d="M${12 - s} ${cy}A${s} ${s} 0 0 0 12 ${cy + s}"/>`;
+    } },
+  { id: 'app', svg: P => {
+      // Crop marks: overall 20 (2 → 22, optical exception), inner frame 6 → 18.
+      const k = corners(6, 6, 12, 12, Math.min(P.r, 3));
+      return `<path d="M22 18L${6 + k.p} 18${k.bl}L6 2"/><path d="M2 6L${18 - k.p} 6${k.tr}L18 22"/>`;
+    } },
+];
+
+// ---------- State & controls ----------
+const S = { stroke: 1.75, roundness: 2, theme: 'light' };
+function seg(id, options, fmt = v => v) {
+  const group = document.getElementById(id);
+  for (const value of options) {
+    const button = document.createElement('button');
+    button.textContent = fmt(value);
+    button.setAttribute('aria-pressed', S[id] === value);
+    button.onclick = () => {
+      S[id] = value;
+      for (const item of group.children) item.setAttribute('aria-pressed', item === button);
+      if (id === 'theme') document.body.classList.toggle('dark', value === 'dark');
+      else render();
+    };
+    group.appendChild(button);
+  }
+}
+
+function svgMarkup(inner, { stroke, roundness }, size = 24) {
+  const round = roundness !== 'sharp';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" `
+       + `stroke="currentColor" stroke-width="${stroke}" stroke-linecap="${round ? 'round' : 'square'}" `
+       + `stroke-linejoin="${round ? 'round' : 'miter'}">${inner}</svg>`;
+}
+/** One roundness value drives both radii: rectangle corners r, polyline fillets ⅔ r. */
+const params = () => {
+  const r = S.roundness === 'sharp' ? 0 : S.roundness;
+  return { r, j: +(r * 2 / 3).toFixed(2), stroke: S.stroke };
+};
+
+function overlay() {
+  let g = '';
+  for (let i = 1; i < 24; i++) g += `<path d="M${i} 0V24M0 ${i}H24" stroke-width=".04"/>`;
+  return `<svg class="overlay" viewBox="0 0 24 24" fill="none" stroke="var(--grid)">${g}
+    <rect x="2" y="2" width="20" height="20" stroke="var(--grid)" stroke-width=".12"/>
+    <rect x="3" y="3" width="18" height="18" stroke="var(--keyline)" stroke-width=".08"/>
+    <circle cx="12" cy="12" r="10" stroke="var(--keyline)" stroke-width=".08"/></svg>`;
+}
+
+const capture = ['rect', 'ellipse', 'line', 'arrow', 'pen', 'text', 'numbering', 'mosaic', 'spotlight',
+                 '|', 'undo', 'redo', '|', 'scroll', 'ocr', 'pin', 'save', 'cancel', 'done'];
+const scrolling = ['edit', 'pin', 'save', 'cancel', 'done'];
+// ToolPreferences: the pen starts with the medium stroke and the first palette color.
+const palette = ['#FF5A68', '#FFBE3B', '#3CBF8A', '#4A8DFF'];
+const grid = overlay();
+
+function render() {
+  const p = params();
+  const paths = Object.fromEntries(ICONS.map(d => [d.id, tidy(d.svg(p))]));
+  const icon = (id, size) => svgMarkup(paths[id], S, size);
+  const toolbar = ids => ids.map(id => {
+    if (id === '|') return '<div class="sep"></div>';
+    const state = id === 'pen' ? 'on' : ['undo', 'redo'].includes(id) ? 'off' : '';
+    return `<div class="btn ${id} ${state}" title="${id}">${icon(id, 20)}</div>`;
+  }).join('');
+  document.getElementById('capture').innerHTML = toolbar(capture);
+  const sizes = [5, 8, 12].map(d => `
+    <div class="btn ${d === 8 ? 'on' : ''}"><span class="dot" style="width:${d}px;height:${d}px"></span></div>`);
+  const colors = palette.map((color, i) => `
+    <div class="btn" title="${color}"><span class="chip ${i === 0 ? 'selected' : ''}" style="background:${color}"></span></div>`);
+  document.getElementById('pen-options').innerHTML = toolbar(['pen', 'highlighter', '|'])
+    + sizes.join('') + toolbar(['|']) + colors.join('')
+    + '<div class="btn" title="Custom Color"><span class="chip wheel"></span></div>';
+  document.getElementById('scrolling').innerHTML = toolbar(scrolling);
+  document.getElementById('open-editor').innerHTML = icon('edit', 16);
+
+  document.getElementById('sheet').innerHTML = ICONS.map(d => `
+    <div class="card" id="icon-${d.id}">
+      <div class="big">${grid}${icon(d.id, 120)}</div>
+      <div class="name">${d.id} <span class="muted measure"></span></div>
+      <div class="sizes">
+        ${[16, 20, 24].map(size => `<div>${icon(d.id, size)}<small>${size}</small></div>`).join('')}
+      </div>
+    </div>`).join('');
+
+  for (const el of document.querySelectorAll('.measure')) {
+    const svg = el.closest('.card').querySelector('.big svg:not(.overlay)');
+    const b = svg.getBBox();
+    el.textContent = `${+b.width.toFixed(1)} × ${+b.height.toFixed(1)}`;
+  }
+
+  document.getElementById('export').textContent =
+    ICONS.map(d => `${d.id}: ${icon(d.id, 24)}`).join('\n\n');
+}
+
+seg('stroke', [1.5, 1.75, 2, 2.25]);
+seg('roundness', ['sharp', 2, 3, 4], v => v === 'sharp' ? 'Sharp' : v);
+seg('theme', ['light', 'dark'], v => v[0].toUpperCase() + v.slice(1));
+document.getElementById('count').textContent = ICONS.length;
+document.getElementById('grid').onchange = event => document.body.classList.toggle('nogrid', !event.target.checked);
+render();
+</script>
+</body>
+</html>

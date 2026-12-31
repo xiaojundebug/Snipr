@@ -1,0 +1,27 @@
+# macOS and Xcode
+.DS_Store
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# SwiftPM and build products
+.build/
+.swiftpm/
+/build/
+/dist/
+*.app/
+*.dSYM/
+
+# Local configuration and signing material
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.p8
+*.pem
+*.key
+*.keychain
+*.keychain-db
+*.mobileprovision
+*.provisionprofile

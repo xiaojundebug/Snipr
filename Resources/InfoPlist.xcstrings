@@ -1,0 +1,24 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSScreenCaptureUsageDescription": {
+      "comment": "Info.plist: why Snipr asks for Screen Recording",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snipr needs screen recording permission to capture your screen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snipr 需要屏幕录制权限才能截图。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -43,11 +43,10 @@
 
 ## 功能演示
 
-### 截图 & 标注
-
-用形状和箭头标出重点，用编号和文字说明步骤。还可以用马赛克遮挡敏感信息，或用聚光灯突出局部。
-
-![左图用矩形、箭头和编号附注标出重点，右图用马赛克遮住下载量并用聚光灯突出峰值](docs/images/annotations.svg)
+<p align="center">
+  <img src="docs/images/capture-annotate.zh-CN.svg" width="100%" alt="截图 &amp; 标注 — 用箭头和编号说明步骤，用马赛克遮挡敏感信息，或用聚光灯突出局部。"><br>
+  <a href="docs/images/annotations.svg"><img src="docs/images/annotations.svg" width="100%" alt="左图用矩形、箭头和编号附注标出重点，右图用马赛克遮住下载量并用聚光灯突出峰值"></a>
+</p>
 
 <p align="center">
   <img src="docs/images/scroll-pin.zh-CN.svg" width="100%" alt="滚动截图：滚动截取长页面，实时预览拼接效果。 贴图：将截图置顶，切换窗口时也能对照查看。"><br>

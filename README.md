@@ -43,11 +43,10 @@
 
 ## Demos
 
-### Capture & annotate
-
-Use shapes and arrows to highlight details and numbered notes to explain steps. Pixelate sensitive information or spotlight a specific area.
-
-![A rectangle, arrow, and numbered note on the left. A pixelated download count and a spotlight on the peak on the right.](docs/images/annotations.svg)
+<p align="center">
+  <img src="docs/images/capture-annotate.en.svg" width="100%" alt="Capture &amp; annotate — Add arrows and numbered notes, pixelate sensitive details, or spotlight part of a screenshot."><br>
+  <a href="docs/images/annotations.svg"><img src="docs/images/annotations.svg" width="100%" alt="A rectangle, arrow, and numbered note on the left. A pixelated download count and a spotlight on the peak on the right."></a>
+</p>
 
 <p align="center">
   <img src="docs/images/scroll-pin.en.svg" width="100%" alt="Scrolling capture — Preview the stitched image as you scroll. Pin to screen — Keep a screenshot visible across windows."><br>

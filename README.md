@@ -25,6 +25,7 @@
 
 <p align="center">
   <a href="#features">Features</a> ·
+  <a href="#demos">Demos</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#privacy">Privacy</a> ·
   <a href="#development">Development</a>
@@ -32,13 +33,72 @@
 
 ## Features
 
-- **Capture** a region or an entire window. Set a timer if you need a moment to open a menu.
-- **Scroll** through a long page or document and preview the stitched image as you go.
-- **Annotate** with arrows, shapes, text, and numbered steps. Sketch freehand or spotlight a detail.
-- **Blur or pixelate** a rectangle or brush over an irregular area.
-- **Extract text and colors** from the screen. Copy colors as HEX or RGB values.
-- **Pin** a screenshot above other windows for reference, copy it to the clipboard, or save it as a PNG.
-- **Revisit a capture** in History to move an arrow, edit text, or add a note without taking another screenshot.
+- **Capture** a region or window, set a timer, or scroll through a long page.
+- **Annotate** with rectangles, ellipses, lines, and arrows. Add text or number each step and attach a note.
+- **Draw and highlight** with the freehand pen, mark a passage with the highlighter, or spotlight a detail.
+- **Pixelate or blur** a rectangular selection or brush over an irregular area.
+- **Pin or export** a capture. Keep it above other windows, copy it to the clipboard, or save it as a PNG.
+- **Extract text and pick colors** on your Mac. Copy colors as HEX or RGB values.
+- **Reopen a capture** from History to edit existing annotations.
+
+## Demos
+
+### Capture and annotate
+
+Use shapes and arrows to highlight details and numbered notes to explain steps. Pixelate sensitive information or spotlight a specific area.
+
+![A rectangle, arrow, and numbered note on the left. A pixelated download count and a spotlight on the peak on the right.](docs/images/annotations.svg)
+
+### Scrolling capture
+
+Preview the stitched image beside the page as you scroll.
+
+<p align="center">
+  <a href="docs/images/scroll.png"><img src="docs/images/scroll.png" width="640" alt="A scrolling list beside a preview of the stitched image"></a>
+</p>
+
+### Pin to screen
+
+Keep a screenshot in view as you switch windows.
+
+<p align="center">
+  <a href="docs/images/pin.png"><img src="docs/images/pin.png" width="640" alt="An annotated screenshot pinned above a document"></a>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Color picker</h3>
+      <a href="docs/images/color.png"><img src="docs/images/color.png" width="100%" alt="Magnified pixel grid and color value"></a>
+      <p>Use the magnifier to copy a pixel’s HEX or RGB value.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Text recognition</h3>
+      <a href="docs/images/ocr.png"><img src="docs/images/ocr.png" width="100%" alt="Original image beside editable recognized text"></a>
+      <p>Extract text on your Mac and check it against the original before copying.</p>
+    </td>
+  </tr>
+</table>
+
+## Interaction details
+
+<details>
+<summary><strong>Shape recognition with the pen</strong></summary>
+
+Release immediately to keep a freehand stroke. Pause for about half a second before releasing to snap it to a line, rectangle, or ellipse.
+
+![The same strokes drawn freehand on the left and recognized as a rectangle and an ellipse on the right](docs/images/pen.svg)
+
+</details>
+
+<details>
+<summary><strong>Adjust the selection after annotating</strong></summary>
+
+Annotations stay in place when you move or resize the selection. Lines beyond the edge fade and reappear as you expand it.
+
+![The rectangle fades beyond the selection and reappears as the edge moves back. The arrow stays on target.](docs/images/selection.svg)
+
+</details>
 
 ## Get started
 
@@ -57,7 +117,7 @@ Choose **Capture Area** and drag to select a region. You can customize global sh
 Text recognition runs on your Mac. History stores captures locally. You can choose how many to keep in Settings.
 
 > [!IMPORTANT]
-> History saves the original image, including pixels beneath blurred or pixelated areas.
+> History and pins retain the original image, including pixels beneath blurred or pixelated areas. Open pins remain editable after you clear History.
 > To clear existing history and stop keeping new captures, set **Captures to keep in history** to **0** in **Settings → Capture**.
 
 ## Development

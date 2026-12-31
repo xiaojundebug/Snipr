@@ -67,7 +67,7 @@ final class ScrollPreviewPanel: NSPanel {
         status.lineBreakMode = .byTruncatingTail
         surface.addSubview(status)
 
-        let cancel = IconButton(icon: .cancel, tooltip: String(localized: "Cancel"), tint: .systemRed) { [weak self] in
+        let cancel = IconButton(icon: .close, tooltip: String(localized: "Cancel"), tint: .systemRed) { [weak self] in
             self?.onCancel?()
         }
         let save = IconButton(icon: .save, tooltip: String(localized: "Save")) { [weak self] in self?.onOutput?(.save) }
@@ -75,7 +75,7 @@ final class ScrollPreviewPanel: NSPanel {
         let pin = IconButton(icon: .pin, tooltip: String(localized: "Pin to Screen")) { [weak self] in
             self?.onOutput?(.pin)
         }
-        let done = IconButton(icon: .done, tooltip: String(localized: "Copy"), tint: .systemGreen) { [weak self] in
+        let done = IconButton(icon: .check, tooltip: String(localized: "Copy"), tint: .systemGreen) { [weak self] in
             self?.onOutput?(.copy)
         }
         actionButtons = [edit, pin, save, done]

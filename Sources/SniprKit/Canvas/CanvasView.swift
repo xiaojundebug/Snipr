@@ -21,7 +21,15 @@ final class CanvasView: NSView {
     private var handleLayout: HandleLayout { HandleLayout(zoom: zoom) }
     private var overflowMask: CGImage?
     private static let ghostAlpha: CGFloat = 0.28
-    private let source: SourceImage?
+    private let original: SourceImage?
+    private var replacement: SourceImage?
+    private var source: SourceImage? { replacement ?? original }
+    var backups: [WindowSnapshot] = []
+    private var coverButton: RoundButton?
+    private var selectedSnapshot: WindowSnapshot? {
+        guard let clicked = selector.clickedWindow else { return nil }
+        return backups.first { $0.frame == clicked }
+    }
     // AppKit can redraw a discarded overlay after its session has ended.
     private weak var host: CanvasHost?
     private let toolPreferences: ToolPreferences
@@ -46,11 +54,11 @@ final class CanvasView: NSView {
         switch surface {
         case let .image(image):
             isOverlay = false
-            source = image
+            original = image
             selector = RegionSelector(imageBounds: CGRect(origin: .zero, size: image.pointSize), scale: image.scale)
         case let .overlay(selection, snapshot):
             isOverlay = true
-            source = snapshot
+            original = snapshot
             selector = selection
         }
         let scale = selector.scale
@@ -61,8 +69,8 @@ final class CanvasView: NSView {
             layout: .standard, preferences: host.toolPreferences, scale: scale,
             document: AnnotationDocument(annotations))
         textEditor = InlineTextEditor(layout: .standard, scale: scale)
-        toolbar = ToolbarControls(preferences: host.toolPreferences, offersCaptureActions: isOverlay && source != nil)
-        floatingToolbar = isOverlay && source != nil ? FloatingToolbar(controls: toolbar) : nil
+        toolbar = ToolbarControls(preferences: host.toolPreferences, offersCaptureActions: isOverlay && original != nil)
+        floatingToolbar = isOverlay && original != nil ? FloatingToolbar(controls: toolbar) : nil
         super.init(frame: selector.bounds)
         toolbar.delegate = self
         if let floatingToolbar {
@@ -108,8 +116,12 @@ final class CanvasView: NSView {
     }
 
     private func regionChanged() {
+        if selector.clickedWindow == nil { replacement = nil }
         floatingToolbar?.isHidden = isAdjustingRegion
-        if isAdjustingRegion { editButton?.isHidden = true }
+        if isAdjustingRegion {
+            editButton?.isHidden = true
+            coverButton?.isHidden = true
+        }
         if !isAdjustingRegion, isOverlay { positionToolbar() }
         needsDisplay = true
     }
@@ -440,6 +452,39 @@ final class CanvasView: NSView {
         }
     }
 
+    private func toggleCover() {
+        guard let original, let snapshot = selectedSnapshot else { return }
+        if replacement != nil {
+            replacement = nil
+        } else {
+            guard let ctx = ImageComposer.bitmap(source: original, region: bounds) else { return }
+            ctx.setBlendMode(.copy)
+            ctx.draw(snapshot.image, in: snapshot.frame)
+            guard let image = ctx.makeImage() else { return }
+            replacement = SourceImage(image: image, pointSize: original.pointSize)
+        }
+        positionToolbar()
+        needsDisplay = true
+    }
+
+    private func updateCoverButton() {
+        guard selectedSnapshot != nil else {
+            coverButton?.removeFromSuperview()
+            coverButton = nil
+            return
+        }
+        let title =
+            replacement == nil ? String(localized: "Show Only This Window") : String(localized: "Restore Original View")
+        let icon: IconName = replacement == nil ? .hideOverlap : .showOverlap
+        if let coverButton {
+            coverButton.update(icon: icon, tooltip: title)
+        } else {
+            let button = RoundButton(icon: icon, tooltip: title) { [weak self] in self?.toggleCover() }
+            addSubview(button)
+            coverButton = button
+        }
+    }
+
     func positionToolbar() {
         guard let floatingToolbar else {
             host?.toolbarDidChange(in: self)  // the host docks it
@@ -448,15 +493,21 @@ final class CanvasView: NSView {
         guard let region else { return }
         floatingToolbar.position(near: region, in: bounds)
         guard let editButton else { return }
+        updateCoverButton()
+        var size = editButton.frame.size
+        if coverButton != nil { size.width += size.width + 8 }
         guard !isAdjustingRegion, editor.currentGesture == nil, !textEditor.isActive,
             let frame = RegionChrome.editButtonFrame(
-                size: editButton.frame.size, near: region, scale: selector.scale, in: bounds,
+                size: size, near: region, scale: selector.scale, in: bounds,
                 avoiding: floatingToolbar.frame)
         else {
             editButton.isHidden = true
+            coverButton?.isHidden = true
             return
         }
-        editButton.frame = frame
+        coverButton?.setFrameOrigin(frame.origin)
+        coverButton?.isHidden = false
+        editButton.setFrameOrigin(CGPoint(x: frame.maxX - editButton.frame.width, y: frame.minY))
         editButton.isHidden = false
     }
 
@@ -529,7 +580,7 @@ final class CanvasView: NSView {
     // MARK: - Drawing
 
     var isShowingMagnifier: Bool {
-        isOverlay && source != nil && selector.activity.showsMagnifier && bounds.contains(mouse)
+        isOverlay && original != nil && selector.activity.showsMagnifier && bounds.contains(mouse)
     }
 
     private func overflow(in region: CGRect) -> AnnotationRenderer.Overflow {
@@ -541,7 +592,7 @@ final class CanvasView: NSView {
         let maskBounds = area.pixelAligned(scale: selector.scale)
         if overflowMask == nil {
             overflowMask = RegionChrome.selectionMask(
-                region: region, bounds: maskBounds, scale: selector.scale, outsideAlpha: Self.ghostAlpha, zoom: zoom)
+                region: region, bounds: maskBounds, scale: selector.scale, outsideAlpha: Self.ghostAlpha)
         }
         guard let mask = overflowMask else { return .none }
         if !isAdjustingRegion, let active { return .annotation(active, mask: mask, bounds: maskBounds) }
@@ -550,12 +601,24 @@ final class CanvasView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         guard host != nil, let ctx = NSGraphicsContext.current?.cgContext else { return }
+        if let replacement {
+            // Transparent parts of an isolated window must not reveal the original obstruction.
+            ctx.setFillColor(NSColor.windowBackgroundColor.cgColor)
+            ctx.fill(dirtyRect)
+            drawSourceImage(replacement, in: dirtyRect, ctx)
+        }
         if !isOverlay, let source { drawSourceImage(source, in: dirtyRect, ctx) }
-        RegionChrome.drawSelection(selector, locked: locksRegion, zoom: zoom, in: ctx)
+        Dimming.draw(in: ctx, bounds: selector.bounds, excluding: region)
+        if let region {
+            drawAnnotations(in: region, context: ctx)
+            RegionChrome.drawSelection(selector, locked: locksRegion, zoom: zoom, in: ctx)
+        }
         if isShowingMagnifier, let source {
             Magnifier.draw(in: ctx, mouse: mouse, bounds: bounds, source: source, colorFormat: colorFormat)
         }
-        guard let region else { return }
+    }
+
+    private func drawAnnotations(in region: CGRect, context ctx: CGContext) {
         let renderer = AnnotationRenderer(source: source, region: region, layout: editor.layout)
         let annotations = editor.displayedAnnotations
         if let ghost = editor.snappedGhost {

@@ -48,6 +48,17 @@ snapshot and fixed window bounds. Live selection leaves the desktop visible and 
 For image capture, the overlay hands its selector to `CanvasView` and reads the current region from it.
 OCR and direct scrolling capture consume the initial selection without opening the canvas.
 
+**Window snapshots.** In image mode, [WindowSnapshot](../Sources/SniprKit/Capture/AreaCapture/WindowSnapshots.swift)
+subtracts the bounds of windows in front of each ordinary window to find partially covered windows.
+It requests up to 6 independent snapshots alongside the display capture, prioritizing windows under
+the pointer. The frames can differ slightly in time. Once the display capture finishes, the session
+waits up to 50 ms for outstanding snapshots and keeps only those received for this selection session.
+
+The frozen desktop is the default. When a click selects a window with a cached snapshot, the button
+beside Edit toggles the window image in place. Preview and export share the active source, and
+annotations stay intact. The first actual move, resize or keyboard nudge clears the window selection
+and restores the desktop. Returning to the same bounds by dragging does not reselect the window.
+
 Both scrolling paths pass a [ScreenRegion](../Sources/SniprKit/Capture/Overlay/ScreenRegion.swift) to
 [ScrollingCaptureSession](../Sources/SniprKit/Capture/ScrollingCapture/ScrollingCaptureSession.swift).
 `ScreenRegion` identifies the display and capture rectangle across AppKit and ScreenCaptureKit coordinate systems.
@@ -70,7 +81,7 @@ Each implements `CanvasHost` to handle completion and cancellation. `RegionSelec
 
 **Non-destructive cropping.** The canvas spans the full snapshot or image. Annotations use source
 points measured from its bottom-left corner. The editor starts with the whole image selected.
-Changing the crop leaves the source, annotations and undo history intact, so expanding the crop
+In the editor, cropping preserves the source, annotations and undo history, so expanding the crop
 reveals previously hidden content. At output, `FinishedCapture` stores the cropped source and
 translates annotations into its local coordinates.
 

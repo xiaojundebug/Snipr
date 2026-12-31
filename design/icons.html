@@ -41,11 +41,12 @@
   .row { display: flex; align-items: center; width: max-content; gap: 4px; padding: 4px; border-radius: 10px;
          background: var(--surface); }
   #scrolling { outline: 1px solid var(--separator); }
-  #open-editor { display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  .action-pair { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .capture-action { display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
     border: 0; border-radius: 50%; background: white; color: black; cursor: pointer;
     box-shadow: inset 0 0 0 .5px rgb(0 0 0 / 15%), 0 1px 3px rgb(0 0 0 / 20%); }
-  #open-editor:hover { background: #f2f2f2; }
-  #open-editor:active { background: #e6e6e6; }
+  .capture-action:hover { background: #f2f2f2; }
+  .capture-action:active { background: #e6e6e6; }
   .row:not(#scrolling) { background-image: linear-gradient(transparent, rgb(0 0 0 / 2.5%));
          box-shadow: inset 0 0 0 .5px rgb(0 0 0 / 6%), 0 1.5px 10px rgb(0 0 0 / 16%); }
   .dark .row:not(#scrolling) { background-image: linear-gradient(rgb(255 255 255 / 4%), transparent);
@@ -56,8 +57,8 @@
   .btn.on { background: rgb(var(--blue) / var(--selected)); color: rgb(var(--blue)); }
   .btn.on:hover { background: rgb(var(--blue) / var(--selected-hover)); }
   .btn.off { color: var(--disabled); }
-  .btn.cancel { color: var(--red); }
-  .btn.done { color: var(--green); }
+  .btn.close { color: var(--red); }
+  .btn.check { color: var(--green); }
   .sep { width: 1px; height: 18px; background: var(--separator); }
   .dot { border-radius: 50%; background: currentColor; }
   .chip { width: 16px; height: 16px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(var(--label) / 25%); }
@@ -99,8 +100,8 @@
     <div class="preview"><div class="row" id="scrolling"></div></div>
   </section>
   <section>
-    <h2>Open in Editor</h2>
-    <button id="open-editor" title="Open in Editor"></button>
+    <h2>Window Capture</h2>
+    <div id="window-actions"></div>
   </section>
 </div>
 <h2>All icons <span class="muted" id="count"></span></h2>
@@ -294,6 +295,32 @@ const fitBox = (d, w, h) => {
   return mapPath(d, ([x, y]) => [12 + (x - b.x - b.width / 2) * kx, 12 + (y - b.y - b.height / 2) * ky], kx, ky);
 };
 
+// Keep both windows fixed. The uninterrupted outline identifies the visible window.
+function windowOverlap(P, covered) {
+  const r = P.r, gap = P.stroke + 1;
+  // Trace a clockwise corner. Short dashes can start or end on the arc itself.
+  function corner(x, y, angle, before, after) {
+    const start = r ? Math.asin(Math.max(0, 1 - before / r)) : 0;
+    const end = r ? Math.acos(Math.max(0, 1 - after / r)) : 0;
+    const point = a => [r * (Math.sin(a) - 1), r * (1 - Math.cos(a))];
+    const [sx, sy] = point(start), [ex, ey] = point(end);
+    const d = (before > r ? `M${-before} 0H${-r}` : `M${sx} ${sy}`)
+            + (r ? `A${r} ${r} 0 0 1 ${ex} ${ey}` : '')
+            + (after > r ? `V${after}` : '');
+    return `<path transform="translate(${x} ${y}) rotate(${angle})" d="${d}"/>`;
+  }
+  const frame = (x, y) => `<rect x="${x}" y="${y}" width="14" height="12" rx="${r}"/>`;
+  const reach = 6 - gap;
+  if (covered) {
+    const back = corner(2, 15, 180, reach, 6) + corner(2, 3, 270, 6, 7) + corner(16, 3, 0, 7, reach);
+    return frame(8, 9) + back;
+  }
+  // Each turn stays in one dash, including when the line caps are square.
+  const ghost = corner(22, 9, 0, reach, 2.5) + corner(22, 21, 90, 2.5, 3) + corner(8, 21, 180, 3, reach)
+              + `<path d="M22 ${11.5 + gap}V${18.5 - gap}M${19 - gap} 21H${11 + gap}"/>`;
+  return frame(2, 3) + `<g opacity=".65">${ghost}</g>`;
+}
+
 /** Viewfinder corners on the 18 × 18 frame (3 → 21), each arm reaching 7.5 in from the edge. */
 function viewfinderCorners(P) {
   const k = corners(3, 3, 18, 18, P.r);
@@ -389,6 +416,8 @@ const ICONS = [
   { id: 'ocr', svg: P =>
       // The viewfinder around three lines of text, the last one shorter like a paragraph's end.
       `<path d="${viewfinderCorners(P)}"/><path d="M7.5 8.5H16.5M7.5 12H16.5M7.5 15.5H13"/>` },
+  { id: 'hideOverlap', svg: P => windowOverlap(P, false) },
+  { id: 'showOverlap', svg: P => windowOverlap(P, true) },
   { id: 'edit', svg: P => {
       const k = corners(3, 3, 18, 18, P.r);
       const frame = `M21 12L21 ${21 - k.p}${k.br}L${3 + k.p} 21${k.bl}L3 ${3 + k.p}${k.tl}L12 3`;
@@ -434,8 +463,8 @@ const ICONS = [
       const tray = `M20.5 14.8L20.5 ${20.5 - k.p}${k.br}L${3.5 + k.p} 20.5${k.bl}L3.5 14.8`;
       return `<path d="M12 3.5V${14.8 - apexInset(P.j)}"/><path d="${roundCorners('M6.8 9.6L12 14.8L17.2 9.6', P.j)}"/><path d="${tray}"/>`;
     } },
-  { id: 'cancel', svg: P => `<path d="M19.25 4.75 4.75 19.25"/><path d="M4.75 4.75 19.25 19.25"/>` },
-  { id: 'done', svg: P => {
+  { id: 'close', svg: P => `<path d="M19.25 4.75 4.75 19.25"/><path d="M4.75 4.75 19.25 19.25"/>` },
+  { id: 'check', svg: P => {
       // Exactly 20 × 15: ends fixed at x 2 / 22 and top y 4.5, the short leg at 45° and 7 across; the
       // corner's height is solved so the filleted bottom lands on y 19.5 whatever the roundness.
       const make = by => roundCorners(`M2 ${by - 7}L9 ${by}L22 4.5`, P.j);
@@ -519,8 +548,8 @@ function overlay() {
 }
 
 const capture = ['rect', 'ellipse', 'line', 'arrow', 'pen', 'text', 'numbering', 'mosaic', 'spotlight',
-                 '|', 'undo', 'redo', '|', 'scroll', 'ocr', 'pin', 'save', 'cancel', 'done'];
-const scrolling = ['edit', 'pin', 'save', 'cancel', 'done'];
+                 '|', 'undo', 'redo', '|', 'scroll', 'ocr', 'pin', 'save', 'close', 'check'];
+const scrolling = ['edit', 'pin', 'save', 'close', 'check'];
 // ToolPreferences: the pen starts with the medium stroke and the first palette color.
 const palette = ['#FF5A68', '#FFBE3B', '#3CBF8A', '#4A8DFF'];
 const grid = overlay();
@@ -543,7 +572,15 @@ function render() {
     + sizes.join('') + toolbar(['|']) + colors.join('')
     + '<div class="btn" title="Custom Color"><span class="chip wheel"></span></div>';
   document.getElementById('scrolling').innerHTML = toolbar(scrolling);
-  document.getElementById('open-editor').innerHTML = icon('edit', 16);
+  document.getElementById('window-actions').innerHTML = [
+    ['hideOverlap', 'Show Only This Window'],
+    ['showOverlap', 'Restore Original View'],
+  ].map(([id, label]) => `
+    <div class="action-pair">
+      <button class="capture-action" title="${label}" aria-label="${label}">${icon(id, 16)}</button>
+      <button class="capture-action" title="Open in Editor" aria-label="Open in Editor">${icon('edit', 16)}</button>
+      <span class="muted">${label}</span>
+    </div>`).join('');
 
   document.getElementById('sheet').innerHTML = ICONS.map(d => `
     <div class="card" id="icon-${d.id}">

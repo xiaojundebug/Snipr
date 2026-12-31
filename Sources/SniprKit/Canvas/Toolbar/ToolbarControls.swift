@@ -46,8 +46,8 @@ final class ToolbarControls {
             textButton.map { ($0, .output(.recognizeText)) },
             (IconButton(icon: .pin, tooltip: String(localized: "Pin to Screen (⌘P)")), .output(.pin)),
             (IconButton(icon: .save, tooltip: String(localized: "Save (⌘S)")), .output(.save)),
-            (IconButton(icon: .cancel, tooltip: cancelTooltip, tint: .systemRed), .cancel),
-            (IconButton(icon: .done, tooltip: String(localized: "Copy (Enter)"), tint: .systemGreen), .output(.copy)),
+            (IconButton(icon: .close, tooltip: cancelTooltip, tint: .systemRed), .cancel),
+            (IconButton(icon: .check, tooltip: String(localized: "Copy (Enter)"), tint: .systemGreen), .output(.copy)),
         ].compactMap { $0 }
 
         self.preferences = preferences

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/xiaojundebug/Snipr/releases/download/v0.1.0/Snipr-0.1.0.zip"><strong>下载 Snipr</strong></a> · macOS 26+ · <a href="README.md">English</a> / 简体中文
+  <a href="https://github.com/xiaojundebug/Snipr/releases/download/v0.2.0/Snipr-0.2.0.zip"><strong>下载 Snipr</strong></a> · macOS 26+ · <a href="README.md">English</a> / 简体中文
 </p>
 
 <p align="center">
@@ -82,9 +82,9 @@
 
 Snipr 仅支持搭载 Apple 芯片且运行 macOS 26 或更高版本的 Mac。
 
-[下载 Snipr 0.1.0（ZIP）](https://github.com/xiaojundebug/Snipr/releases/download/v0.1.0/Snipr-0.1.0.zip) · [查看所有版本](https://github.com/xiaojundebug/Snipr/releases)
+[下载 Snipr 0.2.0（ZIP）](https://github.com/xiaojundebug/Snipr/releases/download/v0.2.0/Snipr-0.2.0.zip) · [查看所有版本](https://github.com/xiaojundebug/Snipr/releases)
 
-1. 解压 `Snipr-0.1.0.zip`，将 `Snipr.app` 拖入「应用程序」。
+1. 解压 `Snipr-0.2.0.zip`，将 `Snipr.app` 拖入「应用程序」。
 2. 打开 Snipr。当前版本使用自签名证书，未经 Apple 公证。如果 macOS 提示无法验证开发者，请先确认安装包来源可信，再前往「系统设置 → 隐私与安全性」选择「仍要打开」。
 3. 按提示授予 Snipr 屏幕录制权限，重新启动 Snipr。
 

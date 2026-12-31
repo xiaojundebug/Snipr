@@ -135,7 +135,7 @@ private final class PinView: NSView {
     // MARK: Hover controls — Close at the top-right, the zoom level at the bottom-left.
 
     private lazy var closeButton = RoundButton(
-        icon: .cancel, tint: .systemRed, tooltip: String(localized: "Close (⌘W)")
+        icon: .close, tint: .systemRed, tooltip: String(localized: "Close (⌘W)")
     ) { [weak self] in
         self?.closePin()
     }

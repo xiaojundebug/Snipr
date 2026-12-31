@@ -6,12 +6,19 @@ public struct RegionSelector {
     /// The full source, excluding any gutter around an image.
     public let bounds: CGRect
     /// On-screen windows, front to back, in this screen's coordinates.
-    private var windowFrames: [CGRect]
+    private typealias WindowFrame = (full: CGRect, visible: CGRect)
+    private var windowFrames: [WindowFrame]
     private let selectsDesktop: Bool
     /// Source pixels per point, independent of the editor magnification.
     public let scale: CGFloat
 
-    public private(set) var region: CGRect?
+    public private(set) var clickedWindow: CGRect?
+    public private(set) var region: CGRect? {
+        // Only a fresh click can restore window selection, even if a drag returns to its origin.
+        didSet {
+            if region != oldValue { clickedWindow = nil }
+        }
+    }
     /// The window or desktop highlighted during the initial screen selection.
     public private(set) var hoveredWindow: CGRect?
     public private(set) var activity = Activity.idle
@@ -127,7 +134,11 @@ public struct RegionSelector {
     public mutating func release(at p: CGPoint) -> Bool {
         let created = activity == .creating
         drag(to: p)
-        if created, region == nil { region = window(at: p) }
+        if created, region == nil {
+            let match = windowFrames.first { $0.visible.contains(p) }
+            region = match?.visible ?? (selectsDesktop ? bounds : nil)
+            clickedWindow = match?.full
+        }
         if let region {
             let aligned = region.pixelAligned(scale: scale).intersection(bounds)
             self.region = aligned.isEmpty ? (created ? nil : originalRegion) : aligned
@@ -148,14 +159,14 @@ public struct RegionSelector {
     }
 
     private func window(at p: CGPoint) -> CGRect? {
-        windowFrames.first { $0.contains(p) } ?? (selectsDesktop ? bounds : nil)
+        windowFrames.first { $0.visible.contains(p) }?.visible ?? (selectsDesktop ? bounds : nil)
     }
 
-    private static func pixelAligned(_ frames: [CGRect], within bounds: CGRect, scale: CGFloat) -> [CGRect] {
+    private static func pixelAligned(_ frames: [CGRect], within bounds: CGRect, scale: CGFloat) -> [WindowFrame] {
         frames.compactMap { frame in
             let clipped = frame.intersection(bounds)
             guard !clipped.isNull, !clipped.isEmpty else { return nil }
-            return clipped.pixelAligned(scale: scale).intersection(bounds)
+            return (frame, clipped.pixelAligned(scale: scale).intersection(bounds))
         }
     }
 }

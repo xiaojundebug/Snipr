@@ -3,8 +3,8 @@ import AppKit
 /// Snipr's long-lived parts, created once at launch. This is the one place that decides what depends on
 /// what; everything else receives its collaborators.
 final class SniprApp {
-    static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
-    static let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+    static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.2.0"
+    static let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "2"
     private static let showSettingsArgument = "--show-settings"
     private let preferences: Preferences
     private let shortcuts: ShortcutRegistry

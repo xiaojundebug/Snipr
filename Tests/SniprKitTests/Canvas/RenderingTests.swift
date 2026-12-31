@@ -6,7 +6,7 @@ import XCTest
 @MainActor
 final class RenderingTests: XCTestCase {
     /// Render a 24-point square centered on a source point at the editor's current zoom.
-    private func handlePreview(_ canvas: CanvasView, at point: CGPoint) throws -> CGContext {
+    private func canvasPreview(_ canvas: CanvasView, at point: CGPoint) throws -> CGContext {
         let zoom = try XCTUnwrap(canvas.enclosingScrollView?.magnification)
         let ctx = try XCTUnwrap(
             CGContext(
@@ -31,11 +31,50 @@ final class RenderingTests: XCTestCase {
         let scroll = app.embedInScrollView()
         for zoom: CGFloat in [0.25, 1, 4] {
             scroll.setZoom(zoom)
-            let ctx = try handlePreview(canvas, at: end)
+            let ctx = try canvasPreview(canvas, at: end)
             let pixels = try XCTUnwrap(ctx.data).assumingMemoryBound(to: UInt8.self)
             // The dot is white 2.5 points above the endpoint, clear of it by 6.5 points.
             XCTAssertEqual(pixels[14 * ctx.bytesPerRow + 12 * 4 + 1], 255)
             XCTAssertLessThan(pixels[18 * ctx.bytesPerRow + 12 * 4 + 1], 255)
+        }
+    }
+
+    func testSpotlightKeepsInsetBorderAndSizeLabelBright() throws {
+        let app = CanvasHarness(.editor)
+        let canvas = try XCTUnwrap(app.canvas)
+        let region = try XCTUnwrap(canvas.region)
+        app.use(.spotlight)
+        app.drag(from: CGPoint(x: 300, y: 200), to: CGPoint(x: 500, y: 400))
+        app.press(KeyCode.v)
+        let scroll = app.embedInScrollView()
+        scroll.setZoom(1)
+        let label = RegionChrome.sizeLabel(for: region, scale: 2, bounds: canvas.bounds).frame
+        // The blank source is transparent. Only the blue border and white label text contribute blue.
+        for point in [CGPoint(x: 0, y: 150), CGPoint(x: label.midX, y: label.midY)] {
+            let ctx = try canvasPreview(canvas, at: point)
+            let pixels = try XCTUnwrap(ctx.data).assumingMemoryBound(to: UInt8.self)
+            let blue = (0..<ctx.height).flatMap { y in
+                (0..<ctx.width).map { x in pixels[y * ctx.bytesPerRow + x * 4 + 2] }
+            }
+            XCTAssertGreaterThan(try XCTUnwrap(blue.max()), 150, "At \(point)")
+        }
+    }
+
+    func testSpotlightDoesNotDimCropHandles() throws {
+        let app = CanvasHarness(.editor)
+        let canvas = try XCTUnwrap(app.canvas)
+        app.use(.spotlight)
+        app.drag(from: CGPoint(x: 300, y: 200), to: CGPoint(x: 500, y: 400))
+        app.press(KeyCode.v)
+        XCTAssertEqual(app.annotations.map(\.tool), [.spotlight])
+        let scroll = app.embedInScrollView()
+        for zoom: CGFloat in [0.5, 1, 2] {
+            scroll.setZoom(zoom)
+            let ctx = try canvasPreview(canvas, at: CGPoint(x: 0, y: 300))
+            let pixels = try XCTUnwrap(ctx.data).assumingMemoryBound(to: UInt8.self)
+            // Inside the crop, the left handle stays white while the adjacent image is shaded.
+            XCTAssertEqual(pixels[12 * ctx.bytesPerRow + 14 * 4], 255)
+            XCTAssertGreaterThan(pixels[12 * ctx.bytesPerRow + 20 * 4 + 3], 0)
         }
     }
 
@@ -46,7 +85,7 @@ final class RenderingTests: XCTestCase {
         scroll.frame.size = CGSize(width: 400, height: 300)
         for zoom: CGFloat in [1, 0.5, 0.1] {
             scroll.setZoom(zoom)
-            let ctx = try handlePreview(canvas, at: CGPoint(x: 0.5, y: 0.5))
+            let ctx = try canvasPreview(canvas, at: CGPoint(x: 0.5, y: 0.5))
             let pixels = try XCTUnwrap(ctx.data).assumingMemoryBound(to: UInt8.self)
             // Sample the white interior on both sides of each corner dot.
             for y in [7, 17] {
@@ -112,6 +151,17 @@ final class RenderingTests: XCTestCase {
             XCTAssertEqual(PixelColor(in: try preview(), x: 200, y: 200)?.red, 255)
             app.press(KeyCode.escape)
             XCTAssertEqual(PixelColor(in: try preview(), x: 200, y: 200)?.blue, 255)
+        }
+    }
+
+    func testOverflowMaskFadesImmediatelyOutsideTheCropWithoutAGap() throws {
+        let bounds = CGRect(x: 30, y: 10, width: 8, height: 4)
+        let region = bounds.insetBy(dx: 2, dy: 0)
+        let mask = try XCTUnwrap(
+            RegionChrome.selectionMask(region: region, bounds: bounds, scale: 2, outsideAlpha: 0.28))
+        let pixels = try XCTUnwrap(mask.dataProvider?.data) as Data
+        for x in 0..<mask.width {
+            XCTAssertEqual(Int(pixels[x]), (4..<12).contains(x) ? 255 : 71, accuracy: 1, "Pixel \(x)")
         }
     }
 

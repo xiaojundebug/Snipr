@@ -8,6 +8,7 @@ enum WindowDetector {
         let alpha: Double
         var bounds: CGRect
         var ownerPID: pid_t = 0
+        var id: CGWindowID = 0
     }
 
     /// Convert Quartz bounds to Cocoa global coordinates in front-to-back order.
@@ -28,7 +29,7 @@ enum WindowDetector {
             return WindowInfo(
                 layer: info[kCGWindowLayer as String] as? Int ?? 0,
                 alpha: info[kCGWindowAlpha as String] as? Double ?? 1,
-                bounds: bounds, ownerPID: pid)
+                bounds: bounds, ownerPID: pid, id: info[kCGWindowNumber as String] as? CGWindowID ?? 0)
         }
         let primaryHeight = NSScreen.screens.first?.frame.height ?? 0
         let screens = NSScreen.screens.map {

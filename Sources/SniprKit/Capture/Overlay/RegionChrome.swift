@@ -23,9 +23,9 @@ enum RegionChrome {
         }
     }
 
-    /// Keep the outer stroke clear of ghost marks. At source edges, marks can cover the inset border.
+    /// Fade annotations outside the crop while keeping their full opacity inside.
     static func selectionMask(
-        region: CGRect, bounds: CGRect, scale: CGFloat, outsideAlpha: CGFloat, zoom: CGFloat = 1
+        region: CGRect, bounds: CGRect, scale: CGFloat, outsideAlpha: CGFloat
     ) -> CGImage? {
         guard
             let ctx = CGContext(
@@ -33,13 +33,10 @@ enum RegionChrome {
                 bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(),
                 bitmapInfo: CGImageAlphaInfo.none.rawValue)
         else { return nil }
-        let width = Border.selection.width / zoom
         ctx.scaleBy(x: scale, y: scale)
         ctx.translateBy(x: -bounds.minX, y: -bounds.minY)
         ctx.setFillColor(gray: outsideAlpha, alpha: 1)
         ctx.fill(bounds)
-        ctx.setFillColor(gray: 0, alpha: 1)
-        ctx.fill(region.insetBy(dx: -width, dy: -width))
         ctx.setFillColor(gray: 1, alpha: 1)
         ctx.fill(region)
         return ctx.makeImage()
@@ -88,7 +85,6 @@ enum RegionChrome {
     static func drawSelection(
         _ selector: RegionSelector, locked: Bool = false, zoom: CGFloat = 1, in ctx: CGContext
     ) {
-        Dimming.draw(in: ctx, bounds: selector.bounds, excluding: selector.region)
         guard let region = selector.region else { return }
         ctx.saveGState()
         defer { ctx.restoreGState() }

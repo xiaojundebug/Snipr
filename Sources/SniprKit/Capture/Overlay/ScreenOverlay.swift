@@ -12,10 +12,11 @@ final class ScreenOverlay: NSObject {
     var onCancel: (() -> Void)?
     var closesAfterCopyingColor = false
 
-    func showFrozen(_ snapshots: [ScreenSnapshot], windowRects: [CGRect]) {
+    func showFrozen(_ snapshots: [ScreenSnapshot], windowRects: [CGRect], backups: [WindowSnapshot]) {
         windows = snapshots.map { snapshot in
             let source = SourceImage(image: snapshot.image, pointSize: snapshot.frame.size)
             let view = OverlayView(screen: snapshot.screen, owner: self, source: source, windowRects: windowRects)
+            view.backups = backups.filter { $0.frame.intersects(snapshot.frame) }.map { $0.local(to: snapshot.screen) }
             return ScreenOverlayWindow(view: view)
         }
         NSApp.activate(ignoringOtherApps: true)

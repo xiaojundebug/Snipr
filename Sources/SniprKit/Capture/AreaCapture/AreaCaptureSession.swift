@@ -37,10 +37,24 @@ final class AreaCaptureSession: CanvasHost {
     private func freezeScreens() {
         countdown?.close()
         countdown = nil
-        let windowRects = WindowDetector.visibleWindows().map(\.bounds)
+        let windows = WindowDetector.visibleWindows()
         Task { @MainActor in
             do {
-                present(try await ScreenCapturer.captureAll(), windowRects: windowRects)
+                let stream = WindowSnapshot.capture(mode == .image ? windows : [])
+                var backups: [WindowSnapshot] = []
+                let collector = Task {
+                    for await snapshot in stream { backups.append(snapshot) }
+                }
+                defer { collector.cancel() }
+                let screens = try await ScreenCapturer.captureAll()
+                // Never hold up the frozen desktop for a slow or closed window.
+                let timeout = Task {
+                    try await Task.sleep(for: .milliseconds(50))
+                    collector.cancel()
+                }
+                await collector.value
+                timeout.cancel()
+                present(screens, windowRects: windows.map(\.bounds), backups: backups)
             } catch {
                 close()
                 Log.capture.error("failed to capture screen (\(error.diagnosticCode, privacy: .public))")
@@ -49,7 +63,7 @@ final class AreaCaptureSession: CanvasHost {
         }
     }
 
-    private func present(_ snapshots: [ScreenSnapshot], windowRects: [CGRect]) {
+    private func present(_ snapshots: [ScreenSnapshot], windowRects: [CGRect], backups: [WindowSnapshot]) {
         guard !snapshots.isEmpty else {
             close()
             Log.capture.error("failed to capture any displays")
@@ -58,7 +72,7 @@ final class AreaCaptureSession: CanvasHost {
         overlay.closesAfterCopyingColor = coordinator.preferences.closesAfterCopyingColor
         overlay.onCancel = { [weak self] in self?.close() }
         overlay.onSelection = { [weak self] view in self?.selected(view) }
-        overlay.showFrozen(snapshots, windowRects: windowRects)
+        overlay.showFrozen(snapshots, windowRects: windowRects, backups: backups)
     }
 
     private func selected(_ view: OverlayView) {

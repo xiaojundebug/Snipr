@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/xiaojundebug/Snipr/releases/download/v0.1.0/Snipr-0.1.0.zip"><strong>Download Snipr</strong></a> · macOS 26+ · English / <a href="README.zh-CN.md">简体中文</a>
+  <a href="https://github.com/xiaojundebug/Snipr/releases/download/v0.2.0/Snipr-0.2.0.zip"><strong>Download Snipr</strong></a> · macOS 26+ · English / <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 <p align="center">
@@ -82,9 +82,9 @@ Annotations stay in place when you move or resize the selection. Lines beyond th
 
 Snipr requires a Mac with Apple silicon running macOS 26 or later.
 
-[Download Snipr 0.1.0 (ZIP)](https://github.com/xiaojundebug/Snipr/releases/download/v0.1.0/Snipr-0.1.0.zip) · [All releases](https://github.com/xiaojundebug/Snipr/releases)
+[Download Snipr 0.2.0 (ZIP)](https://github.com/xiaojundebug/Snipr/releases/download/v0.2.0/Snipr-0.2.0.zip) · [All releases](https://github.com/xiaojundebug/Snipr/releases)
 
-1. Unzip `Snipr-0.1.0.zip` and drag `Snipr.app` into **Applications**.
+1. Unzip `Snipr-0.2.0.zip` and drag `Snipr.app` into **Applications**.
 2. Open Snipr. This build is self-signed and has not been notarized by Apple. If macOS cannot verify the developer, check that you trust the source before choosing **Open Anyway** in **System Settings → Privacy & Security**.
 3. Allow screen recording when prompted, then relaunch Snipr.
 

@@ -6,6 +6,7 @@ final class OverlayView: NSView {
     let display: NSScreen
     let source: SourceImage?
     private weak var owner: ScreenOverlay?
+    var backups: [WindowSnapshot] = []
     private var picker: RegionSelector
     private(set) var canvas: CanvasView?
     private var mouse = CGPoint.zero
@@ -46,6 +47,7 @@ final class OverlayView: NSView {
         let canvas = CanvasView(.overlay(picker, snapshot: source), host: host, haptics: haptics)
         // The canvas owns the active region. Keep the picker ready for a return from another display.
         picker.reset()
+        canvas.backups = backups
         self.canvas = canvas
         addSubview(canvas)
         canvas.colorFormat = colorFormat
@@ -200,6 +202,7 @@ final class OverlayView: NSView {
             Dimming.draw(in: ctx, bounds: bounds, excluding: highlight)
             RegionChrome.drawBorder(highlight, style: .selection, bounds: bounds, in: ctx)
         } else {
+            Dimming.draw(in: ctx, bounds: picker.bounds, excluding: picker.region)
             RegionChrome.drawSelection(picker, in: ctx)
         }
         if isShowingMagnifier, let source {

@@ -43,42 +43,21 @@
 
 ## Demos
 
-### Capture and annotate
+### Capture & annotate
 
 Use shapes and arrows to highlight details and numbered notes to explain steps. Pixelate sensitive information or spotlight a specific area.
 
 ![A rectangle, arrow, and numbered note on the left. A pixelated download count and a spotlight on the peak on the right.](docs/images/annotations.svg)
 
-### Scrolling capture
-
-Preview the stitched image beside the page as you scroll.
-
 <p align="center">
-  <a href="docs/images/scroll.png"><img src="docs/images/scroll.png" width="640" alt="A scrolling list beside a preview of the stitched image"></a>
+  <img src="docs/images/scroll-pin.en.svg" width="100%" alt="Scrolling capture — Preview the stitched image as you scroll. Pin to screen — Keep a screenshot visible across windows."><br>
+  <a href="docs/images/scroll.png"><img src="docs/images/scroll.png" width="50%" alt="A scrolling list beside a preview of the stitched image"></a><a href="docs/images/pin.png"><img src="docs/images/pin.png" width="50%" alt="An annotated screenshot pinned above a document"></a>
 </p>
 
-### Pin to screen
-
-Keep a screenshot in view as you switch windows.
-
 <p align="center">
-  <a href="docs/images/pin.png"><img src="docs/images/pin.png" width="640" alt="An annotated screenshot pinned above a document"></a>
+  <img src="docs/images/color-ocr.en.svg" width="100%" alt="Color picker — Copy a pixel’s HEX or RGB value. Text recognition — Extract and edit text on your Mac."><br>
+  <a href="docs/images/color.png"><img src="docs/images/color.png" width="50%" alt="Magnified pixel grid and color value"></a><a href="docs/images/ocr.png"><img src="docs/images/ocr.png" width="50%" alt="Original image beside editable recognized text"></a>
 </p>
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>Color picker</h3>
-      <a href="docs/images/color.png"><img src="docs/images/color.png" width="100%" alt="Magnified pixel grid and color value"></a>
-      <p>Use the magnifier to copy a pixel’s HEX or RGB value.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>Text recognition</h3>
-      <a href="docs/images/ocr.png"><img src="docs/images/ocr.png" width="100%" alt="Original image beside editable recognized text"></a>
-      <p>Extract text on your Mac and check it against the original before copying.</p>
-    </td>
-  </tr>
-</table>
 
 ## Interaction details
 

@@ -43,42 +43,21 @@
 
 ## 功能演示
 
-### 截图与标注
+### 截图 & 标注
 
 用形状和箭头标出重点，用编号和文字说明步骤。还可以用马赛克遮挡敏感信息，或用聚光灯突出局部。
 
 ![左图用矩形、箭头和编号附注标出重点，右图用马赛克遮住下载量并用聚光灯突出峰值](docs/images/annotations.svg)
 
-### 滚动截图
-
-滚动长页面时，侧边预览会实时显示拼接结果。
-
 <p align="center">
-  <a href="docs/images/scroll.png"><img src="docs/images/scroll.png" width="640" alt="滚动截图与侧边拼接预览"></a>
+  <img src="docs/images/scroll-pin.zh-CN.svg" width="100%" alt="滚动截图：滚动截取长页面，实时预览拼接效果。 贴图：将截图置顶，切换窗口时也能对照查看。"><br>
+  <a href="docs/images/scroll.png"><img src="docs/images/scroll.png" width="50%" alt="滚动截图与侧边拼接预览"></a><a href="docs/images/pin.png"><img src="docs/images/pin.png" width="50%" alt="带有标注的截图悬浮在文档上方"></a>
 </p>
 
-### 贴图
-
-将截图置顶，切换窗口时也能对照查看。
-
 <p align="center">
-  <a href="docs/images/pin.png"><img src="docs/images/pin.png" width="640" alt="带有标注的截图悬浮在文档上方"></a>
+  <img src="docs/images/color-ocr.zh-CN.svg" width="100%" alt="取色器：放大定位像素，复制 HEX 或 RGB 色值。 文字识别：在本机识别图片中的文字，校对后复制。"><br>
+  <a href="docs/images/color.png"><img src="docs/images/color.png" width="50%" alt="取色放大镜中的像素网格和色值"></a><a href="docs/images/ocr.png"><img src="docs/images/ocr.png" width="50%" alt="原图与可编辑的识别结果并排显示"></a>
 </p>
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>取色器</h3>
-      <a href="docs/images/color.png"><img src="docs/images/color.png" width="100%" alt="取色放大镜中的像素网格和色值"></a>
-      <p>用放大镜定位像素，复制 HEX 或 RGB 色值。</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>文字识别</h3>
-      <a href="docs/images/ocr.png"><img src="docs/images/ocr.png" width="100%" alt="原图与可编辑的识别结果并排显示"></a>
-      <p>在本机提取文字，对照原图校对后复制。</p>
-    </td>
-  </tr>
-</table>
 
 ## 交互细节
 
